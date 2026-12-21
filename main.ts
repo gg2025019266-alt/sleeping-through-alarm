@@ -1,35 +1,26 @@
-// Funniest Excuse for Sleeping Through Your Alarm
-// Writes exactly one short line: the excuse someone could mutter, half asleep.
-
+// Sleeping through the alarm: one half-asleep excuse, printed and filed.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 
-// One line: a believable morning routine, a dream twist, and a visual
-// punchline — the kind of thing you'd mutter, still half asleep.
-const line =
+const excuse =
   "Sorry, I got up at seven, showered, made coffee and left — all in a dream — then woke at nine hugging my pillow like a briefcase.";
 
-// Always print the line to stdout.
-console.log(line);
+console.log(excuse);
 
-// If the runner gives us an output directory, drop the line there too.
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (outputDir) {
-  mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, "output.txt"), line + "\n");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+const inDir = process.env.MAKEFUN_INPUT_DIR;
+
+if (outDir) {
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "output.txt"), excuse + "\n");
 }
 
-// For every .in file in the input directory, write a matching .out file
-// (same base name) containing the line, into the output directory when
-// one is set and alongside the input otherwise.
-const inputDir = process.env.MAKEFUN_INPUT_DIR;
-if (inputDir && existsSync(inputDir)) {
-  const targetDir = outputDir ?? inputDir;
-  mkdirSync(targetDir, { recursive: true });
-  for (const name of readdirSync(inputDir)) {
+if (inDir && existsSync(inDir)) {
+  const target = outDir ?? inDir;
+  mkdirSync(target, { recursive: true });
+  for (const name of readdirSync(inDir)) {
     if (name.endsWith(".in")) {
-      const outName = basename(name, ".in") + ".out";
-      writeFileSync(join(targetDir, outName), line + "\n");
+      writeFileSync(join(target, name.slice(0, -3) + ".out"), excuse + "\n");
     }
   }
 }
